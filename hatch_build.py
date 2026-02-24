@@ -1,4 +1,5 @@
 import dataclasses
+import importlib.util
 import os
 import pathlib
 import platform
@@ -16,15 +17,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from core import hatch as hatch_core
 from gpu_stats import hatch as hatch_gpu_stats
 
-sys.path.pop(0)
-
-sys.path.insert(
-    0,
-    str(pathlib.Path(__file__).parent / "wandb" / "vendor" / "orjson"),
+_hatch_orjson_path = (
+    pathlib.Path(__file__).parent / "wandb" / "vendor" / "orjson" / "hatch.py"
 )
-import hatch as hatch_orjson
-
-sys.path.pop(0)
+_spec = importlib.util.spec_from_file_location("hatch_orjson", _hatch_orjson_path)
+hatch_orjson = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(hatch_orjson)
 
 # Necessary inputs for releases.
 _WANDB_RELEASE_COMMIT = "WANDB_RELEASE_COMMIT"
@@ -91,8 +89,8 @@ class CustomBuildHook(BuildHookInterface):
 
     def _include_orjson(self) -> bool:
         """Returns whether we should produce a wheel with vendored orjson."""
-        # orjson requires Python 3.9+, skip on older versions
-        if sys.version_info < (3, 9):
+        # orjson requires Python 3.10+, skip on older versions
+        if sys.version_info < (3, 10):
             return False
         return not _get_env_bool(_WANDB_BUILD_SKIP_ORJSON, default=False)
 
@@ -217,7 +215,7 @@ class CustomBuildHook(BuildHookInterface):
             goarch=goarch,
         )
 
-    def _build_orjson(self) -> List[str]:
+    def _build_orjson(self) -> list[str]:
         """Build the vendored orjson library."""
         output = pathlib.Path("wandb", "vendor", "orjson")
 
