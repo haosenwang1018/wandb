@@ -217,7 +217,7 @@ class CustomBuildHook(BuildHookInterface):
 
     def _build_orjson(self) -> list[str]:
         """Build the vendored orjson library."""
-        output = pathlib.Path("wandb", "vendor", "orjson")
+        output = pathlib.Path("wandb", "vendor", "wandb-orjson")
 
         self.app.display_waiting("Building vendored orjson library...")
         artifacts = hatch_orjson.build_orjson(

@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 try:
-    from wandb.vendor import orjson
+    from wandb.vendor.wandb_orjson import orjson
 
     # Allow disabling orjson for compatibility and safety.
     if not os.environ.get(env.DISABLE_ORJSON):
