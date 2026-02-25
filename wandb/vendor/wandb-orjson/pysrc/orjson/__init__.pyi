@@ -1,6 +1,11 @@
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
 # Copyright ijl (2019-2026), Eric Jolibois (2022), Anders Kaseorg (2020)
 
+# ---
+# Modified by Weights & Biases on 2026-02-24.
+# See WANDB_VENDOR.md for details.
+# ---
+
 import json
 from collections.abc import Callable
 from typing import Any
@@ -21,6 +26,7 @@ class Fragment(tuple):
     contents: bytes | str
 
 OPT_APPEND_NEWLINE: int
+OPT_FAIL_ON_INVALID_FLOAT: int
 OPT_INDENT_2: int
 OPT_NAIVE_UTC: int
 OPT_NON_STR_KEYS: int
