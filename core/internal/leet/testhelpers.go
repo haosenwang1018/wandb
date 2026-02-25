@@ -156,14 +156,14 @@ func (w *Workspace) TestRunOverviewID(runKey string) string {
 
 // ---- Run bottom bar / sidebar test helpers ----
 
-// TestBottomBarActive reports whether the bottom bar has focus.
-func (r *Run) TestBottomBarActive() bool {
-	return r.bottomBar.Active()
+// TestConsoleLogsPaneActive reports whether the bottom bar has focus.
+func (r *Run) TestConsoleLogsPaneActive() bool {
+	return r.consoleLogsPane.Active()
 }
 
-// TestBottomBarExpanded reports whether the bottom bar is fully expanded.
-func (r *Run) TestBottomBarExpanded() bool {
-	return r.bottomBar.IsExpanded()
+// TestConsoleLogsPaneExpanded reports whether the bottom bar is fully expanded.
+func (r *Run) TestConsoleLogsPaneExpanded() bool {
+	return r.consoleLogsPane.IsExpanded()
 }
 
 // TestLeftSidebarActiveSectionIdx returns the active section index.
@@ -176,10 +176,10 @@ func (r *Run) TestLeftSidebarHasActiveSection() bool {
 	return r.leftSidebar.hasActiveSection()
 }
 
-// TestForceExpandBottomBar instantly expands the bottom bar to height h.
-func (r *Run) TestForceExpandBottomBar(h int) {
-	r.bottomBar.SetExpandedHeight(h)
-	r.bottomBar.animState.ForceExpand()
+// TestForceExpandConsoleLogsPane instantly expands the bottom bar to height h.
+func (r *Run) TestForceExpandConsoleLogsPane(h int) {
+	r.consoleLogsPane.SetExpandedHeight(h)
+	r.consoleLogsPane.animState.ForceExpand()
 }
 
 // TestForceExpandLeftSidebar instantly expands the left sidebar.
@@ -194,14 +194,14 @@ func (r *Run) TestForceCollapseLeftSidebar() {
 
 // ---- Workspace bottom bar / focus test helpers ----
 
-// TestBottomBarActive reports whether the workspace bottom bar has focus.
-func (w *Workspace) TestBottomBarActive() bool {
-	return w.bottomBar.Active()
+// TestConsoleLogsPaneActive reports whether the workspace bottom bar has focus.
+func (w *Workspace) TestConsoleLogsPaneActive() bool {
+	return w.consoleLogsPane.Active()
 }
 
-// TestBottomBarExpanded reports whether the workspace bottom bar is expanded.
-func (w *Workspace) TestBottomBarExpanded() bool {
-	return w.bottomBar.IsExpanded()
+// TestConsoleLogsPaneExpanded reports whether the workspace bottom bar is expanded.
+func (w *Workspace) TestConsoleLogsPaneExpanded() bool {
+	return w.consoleLogsPane.IsExpanded()
 }
 
 // TestRunsActive reports whether the runs list has focus.
@@ -215,10 +215,10 @@ func (w *Workspace) TestCurrentFocusRegion() int {
 	return int(w.currentFocusRegion())
 }
 
-// TestForceExpandBottomBar instantly expands the workspace bottom bar.
-func (w *Workspace) TestForceExpandBottomBar(h int) {
-	w.bottomBar.SetExpandedHeight(h)
-	w.bottomBar.animState.ForceExpand()
+// TestForceExpandConsoleLogsPane instantly expands the workspace bottom bar.
+func (w *Workspace) TestForceExpandConsoleLogsPane(h int) {
+	w.consoleLogsPane.SetExpandedHeight(h)
+	w.consoleLogsPane.animState.ForceExpand()
 }
 
 // TestForceCollapseOverviewSidebar instantly collapses the overview sidebar.
@@ -296,37 +296,33 @@ func (w *Workspace) TestSeedRunOverview(runKey string) {
 	_ = w.runOverviewSidebar.View(innerH)
 }
 
-// TestCurrentRunFocusRegion returns the current focus region as an int.
-// Maps to the runFocusRegion enum: 0=runFocusOverview, 1=runFocusLogs.
-func (r *Run) TestCurrentRunFocusRegion() int {
-	return int(r.currentRunFocusRegion())
+// SystemMetricsPaneMinHeight returns the minimum pane height (for testing).
+func SystemMetricsPaneMinHeight() int {
+	return systemMetricsPaneMinHeight
 }
 
-// TestSeedLeftSidebarOverview populates the left sidebar with enough
-// overview data to make sections focusable, then syncs and renders
-// to trigger section height calculation.
-func (r *Run) TestSeedLeftSidebarOverview() {
-	r.TestHandleRecordMsg(RunMsg{
-		ID:      "test-id",
-		Project: "test-project",
-		Config: &spb.ConfigRecord{
-			Update: []*spb.ConfigItem{
-				{NestedKey: []string{"lr"}, ValueJson: "0.01"},
-				{NestedKey: []string{"epochs"}, ValueJson: "10"},
-			},
-		},
-	})
-	r.TestHandleRecordMsg(SummaryMsg{
-		Summary: []*spb.SummaryRecord{{
-			Update: []*spb.SummaryItem{
-				{NestedKey: []string{"loss"}, ValueJson: "0.42"},
-			},
-		}},
-	})
-	r.TestHandleRecordMsg(SystemInfoMsg{
-		Record: &spb.EnvironmentRecord{WriterId: "w1", Os: "linux"},
-	})
+// TestForceExpandSystemMetricsPane instantly expands the system metrics pane.
+func (w *Workspace) TestForceExpandSystemMetricsPane(h int) {
+	w.systemMetricsPane.SetExpandedHeight(h)
+	w.systemMetricsPane.animState.ForceExpand()
+}
 
-	r.leftSidebar.Sync()
-	_ = r.leftSidebar.View(50)
+// TestForceCollapseSystemMetricsPane instantly collapses the system metrics pane.
+func (w *Workspace) TestForceCollapseSystemMetricsPane() {
+	w.systemMetricsPane.animState.ForceCollapse()
+}
+
+// TestSystemMetricsPane returns the system metrics pane for testing.
+func (w *Workspace) TestSystemMetricsPane() *SystemMetricsPane {
+	return w.systemMetricsPane
+}
+
+// TestSystemMetrics returns the system metrics grids map for testing.
+func (w *Workspace) TestSystemMetrics() map[string]*SystemMetricsGrid {
+	return w.systemMetrics
+}
+
+// TestFocus returns the workspace focus state for testing.
+func (w *Workspace) TestFocus() *Focus {
+	return w.focus
 }
